@@ -1,0 +1,21 @@
+import { TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting,HttpTestingController } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { OrderCreate } from './order-create';
+import { OrderDetail } from './order-detail';
+import { OrderDialog } from '../../shared/order-dialog';
+import { MAT_DIALOG_DATA,MatDialogRef } from '@angular/material/dialog';
+import { advances,canCancel } from '../../core/models';
+describe('Pedidos',()=>{
+ let http:HttpTestingController;
+ beforeEach(()=>{TestBed.configureTestingModule({providers:[provideZonelessChangeDetection(),provideRouter([]),provideHttpClient(),provideHttpClientTesting(),{provide:MAT_DIALOG_DATA,useValue:{mode:'cancel'}},{provide:MatDialogRef,useValue:{close:vi.fn()}}]});http=TestBed.inject(HttpTestingController);});
+ afterEach(()=>http.verify());
+ it('FE-005 cadastro inválido não envia',()=>{const c=TestBed.createComponent(OrderCreate).componentInstance;c.submit();expect(c.form.invalid).toBe(true);http.expectNone('/api/v1/pedidos');});
+ it('FE-006 cadastro válido exibe código',()=>{const f=TestBed.createComponent(OrderCreate);const c=f.componentInstance;c.form.setValue({numeroRequisicao:'REQ',nomeCliente:'Cliente',telefoneCliente:'(41) 99999-9999',previsaoEntrega:null});c.submit();http.expectOne('/api/v1/pedidos').flush({id:'1',codigoAcompanhamento:'codigo-publico',telefoneCliente:'41999999999'});f.detectChanges();expect(f.nativeElement.textContent).toContain('codigo-publico');});
+ it('FE-007 conflito preserva dados e mostra mensagem',()=>{const c=TestBed.createComponent(OrderCreate).componentInstance;c.form.setValue({numeroRequisicao:'REQ',nomeCliente:'Cliente',telefoneCliente:'41999999999',previsaoEntrega:null});c.submit();http.expectOne('/api/v1/pedidos').flush({message:'Requisição duplicada.'},{status:409,statusText:'Conflict'});expect(c.error()).toContain('duplicada');expect(c.form.controls.numeroRequisicao.value).toBe('REQ');});
+ it('FE-008 status atualizado recarrega detalhe',()=>{const c=TestBed.createComponent(OrderDetail).componentInstance;const initial={id:'1',status:'REGISTRADO',versao:0,historico:[]};http.expectOne('/api/v1/pedidos/null').flush(initial);c.nextStatus.setValue('PRONTO');c.advance();const mutation=http.expectOne('/api/v1/pedidos/1/status');expect(mutation.request.body).toEqual({novoStatus:'PRONTO',versao:0});mutation.flush({});http.expectOne('/api/v1/pedidos/null').flush({...initial,status:'PRONTO',versao:1});expect(c.order()?.status).toBe('PRONTO');});
+ it('FE-009 motivo insuficiente não confirma cancelamento',()=>{const c=TestBed.createComponent(OrderDialog).componentInstance;c.form.controls.value.setValue('curto');c.confirm();expect(TestBed.inject(MatDialogRef).close).not.toHaveBeenCalled();});
+ it('reflete avanços e permissões finais',()=>{expect(advances('REGISTRADO')).toContain('ENTREGUE');expect(advances('PRONTO')).toEqual(['ENTREGUE']);expect(advances('ENTREGUE')).toEqual([]);expect(canCancel('EM_PREPARACAO','FARMACEUTICO')).toBe(false);expect(canCancel('PRONTO','ADMIN')).toBe(true);expect(canCancel('CANCELADO','ADMIN')).toBe(false);});
+});

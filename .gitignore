@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.angular/
+test-results/
+playwright-report/
+.vercel/
+.idea/
+.env
+.env.*
+*.log

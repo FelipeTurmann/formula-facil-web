@@ -1,0 +1,11 @@
+import { ApplicationConfig, provideZonelessChangeDetection, LOCALE_ID } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { registerLocaleData } from '@angular/common';
+import pt from '@angular/common/locales/pt';
+import { routes } from './app.routes';
+import { MatPaginatorIntl } from '@angular/material/paginator';
+import { paginatorIntl } from './core/paginator';
+registerLocaleData(pt);
+export const appConfig: ApplicationConfig = {providers: [provideZonelessChangeDetection(), provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor])), {provide: LOCALE_ID, useValue: 'pt-BR'}, {provide: MatPaginatorIntl,useFactory:paginatorIntl}]};
