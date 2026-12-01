@@ -7,7 +7,7 @@
     "rewrites":  [
                      {
                          "source":  "/api/:path*",
-                         "destination":  "https://assembly-clothing-even-moore.trycloudflare.com/api/:path*"
+                         "destination":  "https://proposals-airline-index-seventh.trycloudflare.com/api/:path*"
                      },
                      {
                          "source":  "/(.*)",
