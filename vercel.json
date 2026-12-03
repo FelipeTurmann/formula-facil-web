@@ -7,7 +7,7 @@
     "rewrites":  [
                      {
                          "source":  "/api/:path*",
-                         "destination":  "https://molecules-sri-yarn-telling.trycloudflare.com/api/:path*"
+                         "destination":  "https://someone-subaru-manually-determining.trycloudflare.com/api/:path*"
                      },
                      {
                          "source":  "/(.*)",
