@@ -7,7 +7,7 @@
     "rewrites":  [
                      {
                          "source":  "/api/:path*",
-                         "destination":  "https://regulations-indicated-ratings-wallace.trycloudflare.com/api/:path*"
+                         "destination":  "https://engage-des-aimed-gotten.trycloudflare.com/api/:path*"
                      },
                      {
                          "source":  "/(.*)",
